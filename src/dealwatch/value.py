@@ -175,7 +175,7 @@ def decide(deal, ex, history, config, now, matches=None):
             return description
     matches = [m for m in (matches or []) if m.fit is None]
     if not matches or deal.unavailable(now) or excluded(deal, config) or validate_facts(deal, ex):
-        return base_decide(deal, ex, history, config, now)
+        return general_only(base_decide(deal, ex, history, config, now), ex, config)
     effective = ex.price + (ex.shipping or Decimal(0))
     eligible = []
     for match in matches:
@@ -213,7 +213,24 @@ def decide(deal, ex, history, config, now, matches=None):
     result = base_decide(deal, ex, history, adjusted, now)
     result.wishlist_matches = matches
     result.wishlist_applied = bool(eligible)
-    return result
+    return result if eligible else general_only(result, ex, config)
+
+
+def general_only(decision, ex, config):
+    """Gate deals that match no wishlist item: Mat only wants those when they look like a price error.
+
+    A seller's own was-price is too easily inflated to count, so a high score needs real evidence.
+    """
+    if config.general_alerts == "all" or decision.kind == "none":
+        return decision
+    score = decision.value_score or Decimal(0)
+    if ex.signal == "price_error" and decision.kind == "possible" and decision.reason.startswith("Possible — unverified"):
+        return decision
+    if decision.kind == "evidence" and score >= 70:
+        return decision
+    decision.reason = "Not on the wishlist and not a likely price error: " + decision.reason
+    decision.kind = "none"
+    return decision
 
 
 def seller_was(deal):

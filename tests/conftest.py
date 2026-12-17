@@ -15,7 +15,8 @@ def now():
 
 @pytest.fixture
 def config(tmp_path):
-    return Config(_env_file=None, data_dir=tmp_path, dry_run=False)
+    # Tests exercise every general-steal rule; the price-error-only gate has its own tests.
+    return Config(_env_file=None, data_dir=tmp_path, dry_run=False, general_alerts="all")
 
 
 @pytest.fixture

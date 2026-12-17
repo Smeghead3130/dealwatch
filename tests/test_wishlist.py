@@ -385,3 +385,20 @@ def test_helper_exchange_never_prints_cookie_or_token(tmp_path, monkeypatch, cap
     output = capsys.readouterr().out
     assert "PRIVATE_COOKIE" not in output and "PRIVATE_MASTER" not in output
     assert (tmp_path / ".config/dealwatch-keep").stat().st_mode & 0o777 == 0o600
+
+
+def test_general_alerts_only_for_likely_price_errors(deal, extraction, config, now):
+    """Mat, 17 Dec: deals off the wishlist alert only when they look like a price error."""
+    strict = config.model_copy(update={"general_alerts": "price_error"})
+    assert decide(deal, extraction, CaseHistory([]), strict, now).kind == "possible"
+    extraction.signal = "none"
+    deal.summary = ""
+    d = decide(deal, extraction, CaseHistory([200, 300, 400]), strict, now)
+    assert d.kind == "none" and "not a likely price error" in d.reason
+    assert decide(deal, extraction, CaseHistory([400] * 3), strict, now).kind == "evidence"
+    deal.title = "Acme X1 8TB HDD $100 Delivered (Was $500) @ Shop"
+    assert decide(deal, extraction, CaseHistory([]), config, now).kind == "possible"
+    assert decide(deal, extraction, CaseHistory([]), strict, now).kind == "none"
+    # A wishlist match keeps the ordinary steal rules.
+    d = decide(deal, extraction, CaseHistory([200, 300, 400]), strict, now, matched())
+    assert d.kind == "evidence" and d.wishlist_applied
