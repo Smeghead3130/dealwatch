@@ -136,6 +136,7 @@ variables and are not printed by status or logs.
 | MIN_OBSERVATIONS | `3` | Minimum distinct earlier nodes; cannot be below 3 |
 | HISTORY_DAYS | `180` | Comparison window, at most available retained history |
 | POSSIBLE_DAILY_LIMIT | `5` | Per local calendar day; 0 disables possible alerts |
+| GENERAL_ALERTS | `price_error` | Deals matching no wishlist item alert only as a likely price error (a post marked price error, or evidence ≥70% below); `all` restores every general steal |
 | STALE_HOURS | `6` | Suppress delivery older than this since first seen |
 | MAX_JOB_ATTEMPTS | `3` | Bounded persistent job attempts |
 | EXCLUDE_CATEGORIES | `Financial,Credit Card,Bank Account,Mobile Plans,Internet,Internet Plans,Gambling,Subscription` | Case-insensitive exact category matches; additional title guards cover plan/signup/subscription offers |

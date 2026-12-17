@@ -1,5 +1,6 @@
 import re
 from pathlib import Path
+from typing import Literal
 from zoneinfo import ZoneInfo
 
 from pydantic import Field, SecretStr, field_validator, model_validator
@@ -41,6 +42,8 @@ class Config(BaseSettings):
     min_observations: int = Field(3, ge=3)
     history_days: int = Field(180, ge=1, le=365)
     possible_daily_limit: int = Field(5, ge=0)
+    # "price_error": deals that match no wishlist item alert only when they look like a price error.
+    general_alerts: Literal["all", "price_error"] = "price_error"
     stale_hours: int = Field(6, ge=1)
     max_job_attempts: int = Field(3, ge=1, le=10)
     exclude_categories: str = (

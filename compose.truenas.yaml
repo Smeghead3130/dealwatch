@@ -1,6 +1,6 @@
 services:
   dealwatch:
-    image: ghcr.io/smeghead3130/dealwatch:v0.3.0
+    image: ghcr.io/smeghead3130/dealwatch:v0.3.1
     user: "568:568"
     restart: unless-stopped
     stop_grace_period: 15s
@@ -52,6 +52,7 @@ services:
       MIN_OBSERVATIONS: "3"
       HISTORY_DAYS: "180"
       POSSIBLE_DAILY_LIMIT: "5"
+      GENERAL_ALERTS: "price_error"
       STALE_HOURS: "6"
       MAX_JOB_ATTEMPTS: "3"
       EXCLUDE_CATEGORIES: "Financial,Credit Card,Bank Account,Mobile Plans,Internet,Internet Plans,Gambling,Subscription"
